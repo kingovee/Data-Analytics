@@ -8,6 +8,7 @@ on:
       - build_dashboard.py
       - requirements-real.txt
       - STATISTICS.md
+      - statistics.html
       - .github/workflows/pages.yml
   schedule:
     - cron: '45 6 * * 1'
@@ -30,7 +31,7 @@ jobs:
       - run: python build_dashboard.py
       - run: |
           mkdir -p public
-          cp index.html dashboard-data.json STATISTICS.md public/
+          cp index.html statistics.html dashboard-data.json STATISTICS.md public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
