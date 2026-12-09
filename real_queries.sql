@@ -1,0 +1,10 @@
+SELECT Month,SUM(Revenue) AS gross_revenue FROM transactions GROUP BY Month ORDER BY Month;
+SELECT CustomerID,SUM(Revenue) AS gross_revenue FROM transactions WHERE CustomerID IS NOT NULL GROUP BY CustomerID ORDER BY gross_revenue DESC LIMIT 10;
+SELECT CustomerID,MAX(InvoiceDate) AS last_order FROM transactions WHERE CustomerID IS NOT NULL GROUP BY CustomerID HAVING DATE(MAX(InvoiceDate))<DATE((SELECT MAX(InvoiceDate) FROM transactions),'-60 days');
+SELECT StockCode,SUM(Revenue) AS revenue FROM transactions GROUP BY StockCode ORDER BY revenue DESC LIMIT 10;
+SELECT Country,SUM(Revenue) AS revenue FROM transactions GROUP BY Country ORDER BY revenue DESC;
+SELECT SUM(Revenue)/COUNT(DISTINCT InvoiceNo) AS AOV FROM transactions;
+SELECT CustomerID,COUNT(DISTINCT InvoiceNo) AS orders FROM transactions WHERE CustomerID IS NOT NULL GROUP BY CustomerID HAVING orders>1;
+SELECT Month,COUNT(DISTINCT InvoiceNo) AS orders FROM transactions GROUP BY Month ORDER BY Month;
+SELECT StockCode,SUM(Quantity) AS units FROM transactions GROUP BY StockCode ORDER BY units DESC LIMIT 10;
+WITH c AS (SELECT CustomerID,COUNT(DISTINCT InvoiceNo) AS n FROM transactions WHERE CustomerID IS NOT NULL GROUP BY CustomerID) SELECT AVG(CASE WHEN n>1 THEN 1.0 ELSE 0.0 END) AS repeat_rate FROM c;
