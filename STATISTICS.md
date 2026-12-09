@@ -1,13 +1,18 @@
 # Statistical methodology
-## Measurement
-Revenue = sum(quantity × price); average order value = revenue / distinct invoices. Repeat rate uses identifiable customers with >=2 distinct invoices. Exclude returns only when reporting gross positive sales; missing IDs remain in revenue. Compare complete months. Report median and IQR alongside mean because order values are right-skewed.
-## Marketing
-Conversion rate = total conversions / total visits (not mean of row rates). CPA = total spend / total conversions. Wilson 95% intervals quantify binomial sampling uncertainty under independent visits; repeated visitors and campaign clustering can invalidate this assumption. Traffic mix, seasonality and targeting confound channel comparisons; attribution is not causation. A randomized user-level A/B test with predefined primary metric and sample size is needed for causal claims. Avoid multiple testing or use Holm adjustment.
-## Social
-Use total interactions / total reach, not an unweighted average of post rates. Compare format within platform and month; uneven reach, posting times and audience mix may produce Simpson's paradox. Bootstrap posts within strata for descriptive uncertainty, accounting for repeated campaigns if available.
-## Forecast
-Use chronological rolling-origin validation, never random splits. Compare seasonal naive, last observation and trailing mean at identical origins. Report MAE and RMSE (large errors weighted more). Select on validation, evaluate separately on final holdout. Empirical residual intervals are approximate, not guaranteed coverage; multi-step errors differ from one-step errors. Monitor drift and revalidate monthly.
-## SQL
-Order grain is one row per order in demo database. For line-level tables aggregate by order before AOV or repeat counts. Inactivity is a proxy for churn, not observed cancellation.
-## Limitations
-Synthetic inputs are for reproducibility, not evidence of actual business performance. Intervals are model illustrations, not real-world inference.
+
+## Observed data and scope
+The published retail dashboard uses Kaggle carrie1/ecommerce-data, a mirror of UCI Online Retail (December 2010–December 2011). Currency is GBP. Each row represents an invoice line, not necessarily an entire order. The snapshot records the source file SHA-256, date range and before/after row counts. No synthetic fallback is used.
+
+## Cleaning and measurement
+Exact duplicate rows are treated as redundant (an assumption); dates are parsed, missing invoice/date/country rows removed, and cancellations, nonpositive quantities and prices excluded. Results measure gross positive sales, not net revenue or profit. Missing customer IDs remain in sales totals but are excluded from repeat-rate calculation. Product rankings group by description; differing descriptions can split a product and charge lines may remain. December 2011 is partial and excluded from the best-month comparison.
+
+Revenue = sum(quantity × unit price). AOV = revenue / distinct invoices. Repeat rate = identifiable customers with at least two distinct invoices / identifiable customers. Mean, median and IQR are calculated at invoice level within the selected market. IQR = Q3 − Q1. Country views are calculated independently; repeat rates cannot be averaged across countries to obtain the overall rate.
+
+## Forecasting
+Weekly gross sales use Sunday-ending weeks; first and last weeks are omitted conservatively. Compare last observation, trailing four-week mean and trailing eight-week mean at common chronological origins. Select the lowest validation MAE, then evaluate the selected model on the final eight weeks using rolling one-step predictions. MAE = mean absolute error; RMSE = square root of mean squared error. The next complete-week point forecast is historical and global, not a current forecast or country-specific result. Holdout observations enter training only after their own prediction. No calibrated prediction interval is implemented.
+
+## Interpretation
+Observed summaries describe the recorded transactions, not a random sample of all retailers. Country differences may reflect market size, product mix or exposure; they are not causal. Repeat rate is sensitive to the observation window and missing IDs; inactivity is a churn proxy, not observed cancellation.
+
+## Planned marketing and social extensions
+Weighted conversion = total purchase sessions / total sessions; CPA = spend / conversions when observed spend exists. Wilson intervals require defensible independent Bernoulli trials; repeated visitors can invalidate them. Compare content within platform and period to reduce confounding; engagement = interactions / reach when reach is available. Randomized experiments, regression, cohort analysis and calibrated uncertainty are extensions, not results of the current retail dashboard. Legacy synthetic examples are not submission evidence.
