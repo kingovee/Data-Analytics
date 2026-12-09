@@ -1,0 +1,24 @@
+name: Weekly sales report
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python projects.py
+      - run: python weekly_report.py
+        env:
+          SALES_CSV_URL: ${{ vars.SALES_CSV_URL }}
+      - run: |
+          git config user.name report-bot
+          git config user.email report-bot@users.noreply.github.com
+          git add weekly_report.md
+          git diff --cached --quiet || (git commit -m 'Refresh weekly report' && git push)
